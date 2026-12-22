@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Veloz HQ Command Center</title>
+    <meta name="description" content="Realtime logistics command center for Veloz HQ operations." />
+    <meta name="theme-color" content="#030712" />
+
+    <meta property="og:title" content="Veloz HQ Command Center" />
+    <meta property="og:description" content="Realtime logistics command center for Veloz HQ operations." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./icon.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="./icon.png" />
+
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <style>
+      html,
+      body {
+        height: 100%;
+        min-height: 100%;
+        margin: 0;
+        background: #030712;
+      }
+
+      body {
+        overflow: hidden;
+      }
+
+      #root {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        min-height: 100%;
+        background: transparent;
+      }
+
+      #boot-fallback {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: #030712;
+      }
+
+      body.veloz-app-failed:not(.veloz-app-ready) #boot-fallback {
+        display: block;
+        z-index: 2;
+      }
+
+      body.veloz-app-ready #boot-fallback {
+        display: none !important;
+      }
+
+      .boot-preview {
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 18% 8%, rgba(34, 211, 238, 0.16), transparent 34%),
+          radial-gradient(circle at 78% 18%, rgba(59, 130, 246, 0.12), transparent 30%),
+          linear-gradient(135deg, #020617 0%, #07111f 48%, #020617 100%);
+        color: #e0f2fe;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .boot-preview__frame {
+        box-sizing: border-box;
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-columns: 72px 1fr;
+        gap: 14px;
+      }
+
+      .boot-preview__rail,
+      .boot-preview__top,
+      .boot-preview__panel,
+      .boot-preview__map,
+      .boot-preview__card {
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.86), rgba(2, 6, 23, 0.76));
+        box-shadow: 0 18px 55px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(18px);
+      }
+
+      .boot-preview__rail {
+        border-radius: 18px;
+        display: grid;
+        place-items: start center;
+        padding-top: 16px;
+      }
+
+      .boot-preview__logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.42), rgba(37, 99, 235, 0.22));
+        box-shadow: 0 0 24px rgba(34, 211, 238, 0.28);
+      }
+
+      .boot-preview__main {
+        min-width: 0;
+        display: grid;
+        grid-template-rows: 54px 76px 1fr 78px;
+        gap: 14px;
+      }
+
+      .boot-preview__top,
+      .boot-preview__panel,
+      .boot-preview__map,
+      .boot-preview__card {
+        border-radius: 18px;
+      }
+
+      .boot-preview__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+      }
+
+      .boot-preview__title {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      .boot-preview__live {
+        border-radius: 999px;
+        padding: 7px 10px;
+        background: rgba(16, 185, 129, 0.10);
+        color: #6ee7b7;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        box-shadow: 0 0 22px rgba(16, 185, 129, 0.16);
+      }
+
+      .boot-preview__stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .boot-preview__card {
+        padding: 14px;
+      }
+
+      .boot-preview__metric {
+        color: #22d3ee;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1;
+        text-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
+      }
+
+      .boot-preview__label {
+        margin-top: 7px;
+        color: rgba(226, 232, 240, 0.54);
+        font-size: 9px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .boot-preview__map {
+        position: relative;
+        overflow: hidden;
+        background:
+          linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+          radial-gradient(circle at 52% 48%, rgba(34, 211, 238, 0.16), transparent 36%),
+          #030712;
+        background-size: 42px 42px, 42px 42px, auto, auto;
+      }
+
+      .boot-preview__map svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .boot-preview__route {
+        fill: none;
+        stroke-linecap: round;
+        stroke-width: 3;
+        filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.65));
+      }
+
+      .boot-preview__shipments {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="boot-fallback" class="boot-preview" aria-label="Veloz HQ Command Center loading preview">
+      <div class="boot-preview__frame">
+        <aside class="boot-preview__rail"><div class="boot-preview__logo"></div></aside>
+        <main class="boot-preview__main">
+          <header class="boot-preview__top">
+            <div class="boot-preview__title">Veloz HQ Command Center</div>
+            <div class="boot-preview__live">Live Sync</div>
+          </header>
+          <section class="boot-preview__stats">
+            <div class="boot-preview__card"><div class="boot-preview__metric">27</div><div class="boot-preview__label">Active</div></div>
+            <div class="boot-preview__card"><div class="boot-preview__metric">06</div><div class="boot-preview__label">Delayed</div></div>
+            <div class="boot-preview__card"><div class="boot-preview__metric">14</div><div class="boot-preview__label">Drivers</div></div>
+            <div class="boot-preview__card"><div class="boot-preview__metric">03</div><div class="boot-preview__label">Weather</div></div>
+          </section>
+          <section class="boot-preview__map">
+            <svg viewBox="0 0 900 430" role="img" aria-label="Operational route map preview">
+              <path class="boot-preview__route" d="M118 260 C260 112 388 118 520 210 S730 310 804 178" stroke="#22d3ee" opacity="0.9" />
+              <path class="boot-preview__route" d="M172 102 C290 250 444 278 586 164 S718 105 802 248" stroke="#f59e0b" opacity="0.78" />
+              <path class="boot-preview__route" d="M246 326 C380 212 484 248 614 322" stroke="#ef4444" opacity="0.72" />
+              <circle cx="520" cy="210" r="78" fill="#22d3ee" opacity="0.08" />
+              <circle cx="586" cy="164" r="58" fill="#f59e0b" opacity="0.10" />
+              <circle cx="614" cy="322" r="64" fill="#ef4444" opacity="0.10" />
+              <circle cx="118" cy="260" r="6" fill="#22d3ee" />
+              <circle cx="520" cy="210" r="6" fill="#22d3ee" />
+              <circle cx="802" cy="248" r="6" fill="#f59e0b" />
+              <circle cx="614" cy="322" r="6" fill="#ef4444" />
+            </svg>
+          </section>
+          <section class="boot-preview__shipments">
+            <div class="boot-preview__card"><div class="boot-preview__label">VLZ-48201 · LAX → PHX</div><div class="boot-preview__metric">62%</div></div>
+            <div class="boot-preview__card"><div class="boot-preview__label">VLZ-48224 · DEN → CHI</div><div class="boot-preview__metric">28%</div></div>
+            <div class="boot-preview__card"><div class="boot-preview__label">VLZ-48230 · HOU → ATL</div><div class="boot-preview__metric">SOS</div></div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://rork.com/schema/rork.json",
+  "apps": [
+    {
+      "name": "Veloz HQ Command Center",
+      "path": "web",
+      "framework": "web"
+    }
+  ]
+}
